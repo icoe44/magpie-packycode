@@ -147,7 +147,7 @@ export async function PackycodeAuthPlugin(input) {
             {
               type: "password",
               key: "key",
-              message: "PackyAPI 系统访问令牌",
+              message: "PackyAPI 系统访问令牌（终端输入不回显，粘贴后按 Enter）",
               placeholder: "个人设置 → 安全设置 → 生成系统访问令牌",
             },
           ],
@@ -176,7 +176,7 @@ export async function PackycodeAuthPlugin(input) {
             {
               type: "password",
               key: "key",
-              message: "PackyAPI API Key",
+              message: "PackyAPI API Key（终端输入不回显，粘贴后按 Enter）",
               placeholder: "sk-… 多个用空格或逗号分隔",
             },
           ],

@@ -153,6 +153,9 @@ test("both sign-in methods ask for a hidden credential and return it only as the
   assert.deepEqual(keys.prompts.map(({ type, key }) => [type, key]), [
     ["select", "endpoint"], ["password", "key"],
   ])
+  for (const method of auth.methods) {
+    assert.match(method.prompts.at(-1).message, /终端输入不回显/)
+  }
   assert.deepEqual(await token.authorize({ userID: " oidc_1234 ", endpoint: "cf", key: " test-token " }), {
     type: "success",
     key: "test-token",
