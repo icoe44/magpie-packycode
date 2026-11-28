@@ -116,7 +116,7 @@ magpie plugin add "github:icoe44/magpie-packycode#932a58b2342cf6c870f0259815af2e
 
 Windows 上有多套 Magpie 时，用 `where.exe magpie` 和 `magpie --version` 核对终端实际使用的程序。安装和登录时可以用桌面端同目录的 `magpie.com` 完整路径。若终端在显示凭据提示前报 `no plugin signs in to packycode`，先用同一个可执行文件运行 `plugin add` 和 `plugin list` 确认插件可加载。看到「粘贴后按 Enter」时，终端正在等待隐藏输入。
 
-两种登录方式均用合成凭据通过 Windows Terminal 实测。桌面端验证了隐藏字段，并在关闭本机账号发现的测试副本中验证了空白拒绝和合成凭据保存。生产账户的重新连接可使用 CLI，换用全新 API Key 时在供应商页检查是否新增了账户。
+两种登录方式均用合成凭据通过 Windows Terminal 实测。桌面端验证了隐藏字段。空白拒绝、合成凭据保存和同一用户 ID 的令牌替换在测试副本验证，该副本仅为通过宿主的账号发现限制而将两个方法标为公开方法。生产账户的重新连接可使用 CLI，换用全新 API Key 时在供应商页检查是否新增了账户。
 
 ### 登录方式一（推荐）：系统访问令牌 + 用户 ID
 
