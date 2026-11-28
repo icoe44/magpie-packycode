@@ -36,8 +36,8 @@ It also remembers multipliers of groups PackyAPI dropped from the price list but
 the console.
 
 ```sh
-# GitHub (tag the repo with the topic "magpie-plugin" to be listed under Plugins → Discover)
-magpie plugin add github:egenchen/magpie-packycode
+# Install the fork's sign-in fix from GitHub
+magpie plugin add "github:icoe44/magpie-packycode#3a3b150278de64aa8183fcbed2f0c65e4014d090"
 
 # or a local checkout
 magpie plugin add ~/code/magpie-packycode
@@ -46,7 +46,8 @@ magpie plugin add ~/code/magpie-packycode
 magpie plugin login packycode
 ```
 
-Tested on magpie 0.1.1246. Not affiliated with PackyAPI or magpie.
+The fork's sign-in fix was verified with the Windows CLI on magpie 0.1.3713.
+For replacement and rollback, see the installation section below. Not affiliated with PackyAPI or magpie.
 
 ---
 
@@ -83,11 +84,12 @@ PackyAPI 是 New API 系的中转站，一个模型会同时挂在多个 **令�
 插件就是一个 npm 包，仓库根目录即包根目录。
 
 ```sh
-# 从 GitHub 装（把 <owner>/<repo> 换成你的仓库）
-magpie plugin add github:<owner>/<repo>
+# 安装 fork 的登录修复，固定到已验证的提交
+magpie plugin add "github:icoe44/magpie-packycode#3a3b150278de64aa8183fcbed2f0c65e4014d090"
 
 # 或者本地开发/离线装
-git clone https://github.com/<owner>/<repo>.git ~/code/magpie-packycode
+git clone https://github.com/icoe44/magpie-packycode.git ~/code/magpie-packycode
+git -C ~/code/magpie-packycode checkout --detach 3a3b150278de64aa8183fcbed2f0c65e4014d090
 magpie plugin add ~/code/magpie-packycode
 ```
 
@@ -97,6 +99,22 @@ magpie plugin add ~/code/magpie-packycode
 ```sh
 magpie plugin login packycode
 ```
+
+### 从 0.5.0 切换与回滚
+
+1. 用 `magpie plugin list` 记下现有插件来源。已通过 GitHub 或 npm 安装同名包时，直接执行上面的固定提交安装命令，再确认列表里只有一个启用的 `magpie-packycode`。Windows Magpie 0.1.3713 的隔离测试验证了同名 GitHub 包原位替换，并保留账户和插件选项。若旧版是本地路径安装，先用 `magpie plugin off "<原本地路径>"` 停用旧条目。
+2. 现有账户可以继续使用。需要重新登录时，在交互式终端运行上面的登录命令。选择系统访问令牌时依次填写用户 ID、线路和隐藏的令牌字段。选择 API Key 时先选线路，再在隐藏字段输入一个或多个 Key，多个可用空格或逗号分隔。凭据输入时屏幕不会显示字符，粘贴后按 Enter 即可。
+3. CLI 的登录命令会尝试添加账户。Magpie 按账户标识合并同一个系统令牌账户，也会合并相同的 API Key。换成不同的 API Key 可能新增一个账户，提交后在 PackyAPI 账户列表核对所用账户。签入成功表示 Magpie 已保存凭据，凭据有效性仍由后续的 PackyAPI 请求确认。系统令牌账户首次加载时可能按现有插件选项建分组令牌。
+
+已有 GitHub 或 npm 版本需要回滚时，用 `magpie plugin add "<原插件来源或固定版本>"` 原位换回。也可回到 fork 的 0.5.0 原始提交，再执行 `magpie plugin list` 检查。
+
+```sh
+magpie plugin add "github:icoe44/magpie-packycode#932a58b2342cf6c870f0259815af2e31421a2add"
+```
+
+若之前使用本地路径安装，回滚时停用修复版，再启用原本地条目。回滚会恢复旧版的登录缺陷，已保存的账户可以保留。升级和回滚都无需注销。
+
+修复使用合成凭据在 Windows CLI 上验证，并检查了 Magpie 0.1.3713 和 0.1.4989 的宿主账户重连。桌面端界面未实测。
 
 ### 登录方式一（推荐）：系统访问令牌 + 用户 ID
 
