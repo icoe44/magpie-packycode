@@ -134,10 +134,7 @@ export async function PackycodeAuthPlugin(input) {
       methods: [
         {
           type: "api",
-          // an "api" method's key field is titled by its label, so this is
-          // where the system access token goes
           label: "PackyAPI 系统访问令牌（推荐）",
-          placeholder: "个人设置 → 安全设置 → 生成系统访问令牌",
           prompts: [
             {
               type: "text",
@@ -147,15 +144,21 @@ export async function PackycodeAuthPlugin(input) {
               validate: (v) => (/^\d{2,20}$/.test(String(v ?? "").trim().replace(/^oidc_/, "")) ? undefined : "用户 ID 是数字"),
             },
             { type: "select", key: "endpoint", message: "接口线路", options: ENDPOINTS },
+            {
+              type: "password",
+              key: "key",
+              message: "PackyAPI 系统访问令牌",
+              placeholder: "个人设置 → 安全设置 → 生成系统访问令牌",
+            },
           ],
-          // the token itself arrives as the key, after the questions, so it
-          // is checked on the first listing rather than here
           async authorize(inputs) {
+            // Magpie expects a method with prompts and authorize to return its key.
+            const key = String(inputs?.key ?? "").trim()
+            if (!key) return { type: "failed", error: "请输入 PackyAPI 系统访问令牌" }
             const userID = String(inputs.userID ?? "").trim().replace(/^oidc_/, "")
-            // the token itself is the sign-in's key (auth.key); metadata
-            // keeps only what is not secret, so it is not stored twice
             return {
               type: "success",
+              key,
               metadata: {
                 mode: "token",
                 userID,
@@ -168,10 +171,19 @@ export async function PackycodeAuthPlugin(input) {
         {
           type: "api",
           label: "PackyAPI API Key（一个或多个）",
-          placeholder: "sk-… 多个用空格或逗号分隔",
-          prompts: [{ type: "select", key: "endpoint", message: "接口线路", options: ENDPOINTS }],
+          prompts: [
+            { type: "select", key: "endpoint", message: "接口线路", options: ENDPOINTS },
+            {
+              type: "password",
+              key: "key",
+              message: "PackyAPI API Key",
+              placeholder: "sk-… 多个用空格或逗号分隔",
+            },
+          ],
           async authorize(inputs) {
-            return { type: "success", metadata: { mode: "keys", endpoint: inputs.endpoint || "slb" } }
+            const key = String(inputs?.key ?? "").trim()
+            if (!key) return { type: "failed", error: "请输入 PackyAPI API Key" }
+            return { type: "success", key, metadata: { mode: "keys", endpoint: inputs.endpoint || "slb" } }
           },
         },
       ],

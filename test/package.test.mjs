@@ -134,11 +134,42 @@ test("the plugin returns the hooks magpie calls", async () => {
   assert.equal(typeof hooks.auth.loader, "function")
   assert.equal(typeof hooks.auth.usage, "function")
   assert.ok(hooks.auth.methods.length >= 1)
-  // a key field titled by the method's label, questions before it
   for (const m of hooks.auth.methods) {
     assert.equal(m.type, "api")
     assert.ok(m.label)
     assert.ok(Array.isArray(m.prompts))
     assert.equal(typeof m.authorize, "function")
+  }
+})
+
+test("both sign-in methods ask for a hidden credential and return it only as the account key", async () => {
+  const { PackycodeAuthPlugin } = await import("../index.mjs")
+  const { auth } = await PackycodeAuthPlugin({})
+  const [token, keys] = auth.methods
+
+  assert.deepEqual(token.prompts.map(({ type, key }) => [type, key]), [
+    ["text", "userID"], ["select", "endpoint"], ["password", "key"],
+  ])
+  assert.deepEqual(keys.prompts.map(({ type, key }) => [type, key]), [
+    ["select", "endpoint"], ["password", "key"],
+  ])
+  assert.deepEqual(await token.authorize({ userID: " oidc_1234 ", endpoint: "cf", key: " test-token " }), {
+    type: "success",
+    key: "test-token",
+    metadata: { mode: "token", userID: "1234", endpoint: "cf", email: "packyapi-1234" },
+  })
+  assert.deepEqual(await keys.authorize({ key: " test-key-1, test-key-2 test-key-3 " }), {
+    type: "success",
+    key: "test-key-1, test-key-2 test-key-3",
+    metadata: { mode: "keys", endpoint: "slb" },
+  })
+  for (const method of auth.methods) {
+    for (const inputs of [{}, { key: " \t " }]) {
+      const result = await method.authorize(inputs)
+      assert.equal(result.type, "failed")
+      assert.ok(result.error)
+      assert.equal(result.key, undefined)
+      assert.equal(result.metadata, undefined)
+    }
   }
 })
