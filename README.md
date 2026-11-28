@@ -37,7 +37,7 @@ the console.
 
 ```sh
 # Install the fork's sign-in fix from GitHub
-magpie plugin add "github:icoe44/magpie-packycode#3a3b150278de64aa8183fcbed2f0c65e4014d090"
+magpie plugin add "github:icoe44/magpie-packycode#04a030c7aeade66943334d9ed357af5996e860da"
 
 # or a local checkout
 magpie plugin add ~/code/magpie-packycode
@@ -46,7 +46,7 @@ magpie plugin add ~/code/magpie-packycode
 magpie plugin login packycode
 ```
 
-The fork's sign-in fix was verified with the Windows CLI on magpie 0.1.3713.
+The fork's sign-in fix was verified with the Windows CLI on magpie 0.1.3713 and Windows Terminal on 0.1.4989.
 For replacement and rollback, see the installation section below. Not affiliated with PackyAPI or magpie.
 
 ---
@@ -85,11 +85,11 @@ PackyAPI 是 New API 系的中转站，一个模型会同时挂在多个 **令�
 
 ```sh
 # 安装 fork 的登录修复，固定到已验证的提交
-magpie plugin add "github:icoe44/magpie-packycode#3a3b150278de64aa8183fcbed2f0c65e4014d090"
+magpie plugin add "github:icoe44/magpie-packycode#04a030c7aeade66943334d9ed357af5996e860da"
 
 # 或者本地开发/离线装
 git clone https://github.com/icoe44/magpie-packycode.git ~/code/magpie-packycode
-git -C ~/code/magpie-packycode checkout --detach 3a3b150278de64aa8183fcbed2f0c65e4014d090
+git -C ~/code/magpie-packycode checkout --detach 04a030c7aeade66943334d9ed357af5996e860da
 magpie plugin add ~/code/magpie-packycode
 ```
 
@@ -114,7 +114,9 @@ magpie plugin add "github:icoe44/magpie-packycode#932a58b2342cf6c870f0259815af2e
 
 若之前使用本地路径安装，回滚时停用修复版，再启用原本地条目。回滚会恢复旧版的登录缺陷，已保存的账户可以保留。升级和回滚都无需注销。
 
-修复使用合成凭据在 Windows CLI 上验证，并检查了 Magpie 0.1.3713 和 0.1.4989 的宿主账户重连。桌面端界面未实测。
+Windows 上有多套 Magpie 时，用 `where.exe magpie` 和 `magpie --version` 核对终端实际使用的程序。安装和登录时可以用桌面端同目录的 `magpie.com` 完整路径。若终端在显示凭据提示前报 `no plugin signs in to packycode`，先用同一个可执行文件运行 `plugin add` 和 `plugin list` 确认插件可加载。看到「粘贴后按 Enter」时，终端正在等待隐藏输入。
+
+两种登录方式均用合成凭据通过 Windows Terminal 实测。桌面端验证了隐藏字段，并在关闭本机账号发现的测试副本中验证了空白拒绝和合成凭据保存。生产账户的重新连接可使用 CLI，换用全新 API Key 时在供应商页检查是否新增了账户。
 
 ### 登录方式一（推荐）：系统访问令牌 + 用户 ID
 
